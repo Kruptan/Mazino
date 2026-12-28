@@ -1,0 +1,61 @@
+"""Security rules for GitHub Actions workflow documents."""
+from dataclasses import asdict, dataclass
+from typing import Any
+import re
+UNTRUSTED_CONTEXT = re.compile(r"\$\{\{\s*github\.event\.(?:issue|pull_request|comment|review|discussion)\.(?:title|body|head\.ref|head\.label|comment\.body)\s*\}\}", re.IGNORECASE)
+SHA = re.compile(r"^[0-9a-f]{40}$", re.IGNORECASE)
+@dataclass(frozen=True)
+class Finding:
+    rule_id: str
+    severity: str
+    message: str
+    file: str
+    location: str
+    def to_dict(self) -> dict[str, str]:
+        return asdict(self)
+def _mapping(value: Any) -> dict[str, Any]:
+    return value if isinstance(value, dict) else {}
+def _add(out, rule, severity, message, filename, location):
+    out.append(Finding(rule, severity, message, filename, location))
+def analyze_workflow(workflow: dict[str, Any], filename: str) -> list[Finding]:
+    findings: list[Finding] = []
+    jobs = _mapping(workflow.get("jobs"))
+    permissions = workflow.get("permissions")
+    if permissions is None and not any(_mapping(job).get("permissions") is not None for job in jobs.values()):
+        _add(findings, "WS001", "warning", "No explicit permissions are set; define least-privilege token scopes.", filename, "permissions")
+    if isinstance(permissions, str) and permissions.lower() == "write-all":
+        _add(findings, "WS002", "high", "Workflow grants write-all permissions; use explicit least-privilege scopes.", filename, "permissions")
+    elif isinstance(permissions, dict) and any(str(v).lower() == "write" for v in permissions.values()):
+        _add(findings, "WS002", "warning", "Workflow-level write permissions are enabled; verify each scope is required.", filename, "permissions")
+    trigger = workflow.get("on", workflow.get(True, {}))
+    trigger_map = _mapping(trigger)
+    pr_target = "pull_request_target" in trigger_map or trigger == "pull_request_target"
+    for job_name, raw_job in jobs.items():
+        job = _mapping(raw_job)
+        job_path = f"jobs.{job_name}"
+        if job.get("permissions") == "write-all":
+            _add(findings, "WS002", "high", "Job grants write-all permissions; use explicit least-privilege scopes.", filename, f"{job_path}.permissions")
+        steps = job.get("steps", [])
+        if not isinstance(steps, list):
+            continue
+        checkout_untrusted_ref = False
+        for index, raw_step in enumerate(steps):
+            step = _mapping(raw_step)
+            loc = f"{job_path}.steps[{index}]"
+            uses = step.get("uses")
+            if isinstance(uses, str):
+                ref = uses.rsplit("@", 1)[-1]
+                if "@" in uses and not SHA.fullmatch(ref) and not ref.startswith("./"):
+                    _add(findings, "WS003", "warning", f"Action '{uses}' is not pinned to a full commit SHA.", filename, f"{loc}.uses")
+                if uses.lower().startswith("actions/checkout@"):
+                    with_args = _mapping(step.get("with"))
+                    if with_args.get("persist-credentials", True) is not False:
+                        _add(findings, "WS005", "warning", "Checkout persists the repository token; set persist-credentials: false when possible.", filename, f"{loc}.with.persist-credentials")
+                    if str(with_args.get("ref", "")).startswith("refs/pull/"):
+                        checkout_untrusted_ref = True
+            run = step.get("run")
+            if isinstance(run, str) and UNTRUSTED_CONTEXT.search(run):
+                _add(findings, "WS004", "high", "Untrusted GitHub event data is interpolated directly into a shell script.", filename, f"{loc}.run")
+        if pr_target and checkout_untrusted_ref:
+            _add(findings, "WS006", "critical", "pull_request_target workflow checks out a pull-request ref; untrusted code may run with a privileged token.", filename, job_path)
+    return findings
