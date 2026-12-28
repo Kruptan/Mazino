@@ -1,0 +1,50 @@
+"""Command-line interface with text, JSON, and SARIF output."""
+import argparse
+import json
+from pathlib import Path
+import sys
+from . import __version__
+from .scanner import scan
+SEVERITY = {"info": 0, "warning": 1, "high": 2, "critical": 3}
+def to_sarif(findings):
+    rules, results = {}, []
+    for finding in findings:
+        rules[finding.rule_id] = {"id": finding.rule_id, "shortDescription": {"text": finding.rule_id},
+            "defaultConfiguration": {"level": "error" if finding.severity in {"high", "critical"} else "warning"}}
+        results.append({"ruleId": finding.rule_id, "level": "error" if finding.severity in {"high", "critical"} else "warning",
+            "message": {"text": finding.message}, "locations": [{"physicalLocation": {
+            "artifactLocation": {"uri": finding.file}, "region": {"startLine": 1}}}],
+            "properties": {"severity": finding.severity, "location": finding.location}})
+    return {"version": "2.1.0", "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+        "runs": [{"tool": {"driver": {"name": "workflow-sentinel", "version": __version__, "rules": list(rules.values())}}, "results": results}]}
+def build_parser():
+    parser = argparse.ArgumentParser(prog="workflow-sentinel", description="Scan GitHub Actions workflows for common security footguns.")
+    parser.add_argument("path", nargs="?", default=".github/workflows")
+    parser.add_argument("--format", choices=("text", "json", "sarif"), default="text")
+    parser.add_argument("--output", help="Write results to a file instead of stdout.")
+    parser.add_argument("--fail-on", choices=tuple(SEVERITY), default="warning")
+    parser.add_argument("--version", action="version", version=__version__)
+    return parser
+def main(argv=None):
+    args = build_parser().parse_args(argv)
+    try:
+        findings = scan(Path(args.path))
+    except (ValueError, FileNotFoundError) as exc:
+        print(str(exc), file=sys.stderr)
+        return 2
+    if args.format == "json":
+        output = json.dumps([item.to_dict() for item in findings], indent=2)
+    elif args.format == "sarif":
+        output = json.dumps(to_sarif(findings), indent=2)
+    elif findings:
+        output = "\n".join(f"{f.severity.upper():8} {f.rule_id} {f.file}:{f.location} — {f.message}" for f in findings)
+    else:
+        output = "No workflow security findings."
+    if args.output:
+        Path(args.output).write_text(output + "\n", encoding="utf-8")
+    else:
+        print(output)
+    threshold = SEVERITY[args.fail_on]
+    return 1 if any(SEVERITY[item.severity] >= threshold for item in findings) else 0
+if __name__ == "__main__":
+    raise SystemExit(main())
