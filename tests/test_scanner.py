@@ -27,3 +27,27 @@ def test_detects_pr_target_checkout_pattern():
         "jobs": {"build": {"steps": [{"uses": "actions/checkout@v4",
         "with": {"ref": "refs/pull/1/head"}}]}}}
     assert "WS006" in {f.rule_id for f in analyze_workflow(workflow, "ci.yml")}
+
+
+def test_sarif_output_has_rule_metadata_and_severity():
+    from workflow_sentinel.cli import to_sarif
+    findings = analyze_workflow(
+        {"permissions": "write-all", "jobs": {}},
+        "ci.yml",
+    )
+    report = to_sarif(findings)
+    run = report["runs"][0]
+    assert report["version"] == "2.1.0"
+    assert run["tool"]["driver"]["name"] == "workflow-sentinel"
+    assert run["tool"]["driver"]["rules"][0]["id"] == "WS002"
+    assert run["results"][0]["ruleId"] == "WS002"
+    assert run["results"][0]["level"] == "error"
+
+
+def test_cli_version_flag(capsys):
+    from workflow_sentinel import __version__
+    from workflow_sentinel.cli import main
+    with pytest.raises(SystemExit) as exc:
+        main(["--version"])
+    assert exc.value.code == 0
+    assert __version__ in capsys.readouterr().out
