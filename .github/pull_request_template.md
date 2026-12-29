@@ -1,5 +1,5 @@
 ## Summary
-- 
+-
 
 ## Type of change
 - [ ] Bug fix
