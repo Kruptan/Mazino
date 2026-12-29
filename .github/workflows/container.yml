@@ -1,0 +1,20 @@
+name: Container
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build-and-smoke-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build container
+        run: docker build --tag workflow-sentinel:test .
+      - name: Smoke test CLI in container
+        run: docker run --rm workflow-sentinel:test --version
