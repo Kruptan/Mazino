@@ -12,7 +12,7 @@ authors = [{ name = "Kruptan" }]
 keywords = ["github-actions", "security", "devsecops", "ci", "sarif"]
 dependencies = ["PyYAML>=6.0"]
 [project.optional-dependencies]
-dev = ["pytest>=7.0"]
+dev = ["pytest>=7.0", "hypothesis>=6.100"]
 [project.scripts]
 workflow-sentinel = "workflow_sentinel.cli:main"
 [tool.setuptools.packages.find]
