@@ -1,0 +1,15 @@
+name: Insecure CI
+on:
+  pull_request_target:
+permissions: write-all
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/pull/42/head
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: echo "${{ github.event.pull_request.title }}"
