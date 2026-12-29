@@ -1,4 +1,4 @@
-from workflow_sentinel.baseline import fingerprint, write_baseline
+from workflow_sentinel.baseline import write_baseline
 from workflow_sentinel.cli import main
 from workflow_sentinel.rules import Finding
 
@@ -6,7 +6,7 @@ from workflow_sentinel.rules import Finding
 def test_baseline_suppresses_known_finding_in_combined_pipeline(tmp_path, capsys):
     workflow = tmp_path / "ci.yml"
     workflow.write_text(
-        "permissions:\n  contents: read\njobs:\n  build:\n    steps:\n      - uses: actions/checkout@v4\n",
+        "permissions:\n  contents: read\njobs:\n  build:\n    steps:\n      - uses: actions/checkout@v4\n        with:\n          persist-credentials: false\n",
         encoding="utf-8",
     )
     expected = Finding("WS003", "warning", "mutable", str(workflow), "jobs.build.steps[0].uses")
