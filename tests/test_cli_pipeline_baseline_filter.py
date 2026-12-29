@@ -9,7 +9,7 @@ def test_baseline_suppresses_known_finding_in_combined_pipeline(tmp_path, capsys
         "permissions:\n  contents: read\njobs:\n  build:\n    steps:\n      - uses: actions/checkout@v4\n        with:\n          persist-credentials: false\n",
         encoding="utf-8",
     )
-    expected = Finding("WS003", "warning", "mutable", str(workflow), "jobs.build.steps[0].uses")
+    expected = Finding("WS003", "warning", "mutable", "ci.yml", "jobs.build.steps[0].uses")
     baseline = tmp_path / "baseline.json"
     write_baseline(baseline, [expected])
     config = tmp_path / "config.yml"
