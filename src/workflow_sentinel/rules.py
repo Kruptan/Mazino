@@ -47,8 +47,11 @@ def analyze_workflow(workflow: dict[str, Any], filename: str) -> list[Finding]:
     for job_name, raw_job in jobs.items():
         job = _mapping(raw_job)
         job_path = f"jobs.{job_name}"
-        if job.get("permissions") == "write-all":
+        job_permissions = job.get("permissions")
+        if job_permissions == "write-all":
             _add(findings, "WS002", "high", "Job grants write-all permissions; use explicit least-privilege scopes.", filename, f"{job_path}.permissions")
+        elif isinstance(job_permissions, dict) and any(str(value).lower() == "write" for value in job_permissions.values()):
+            _add(findings, "WS002", "warning", "Job-level write permissions are enabled; verify each scope is required.", filename, f"{job_path}.permissions")
         reusable_uses = job.get("uses")
         if isinstance(reusable_uses, str) and "@" in reusable_uses:
             ref = reusable_uses.rsplit("@", 1)[-1]
@@ -68,9 +71,11 @@ def analyze_workflow(workflow: dict[str, Any], filename: str) -> list[Finding]:
                     _add(findings, "WS003", "warning", f"Action '{uses}' is not pinned to a full commit SHA.", filename, f"{loc}.uses")
                 if uses.lower().startswith("actions/checkout@"):
                     with_args = _mapping(step.get("with"))
-                    if with_args.get("persist-credentials", True) is not False:
+                    if str(with_args.get("persist-credentials", True)).lower() != "false":
                         _add(findings, "WS005", "warning", "Checkout persists the repository token; set persist-credentials: false when possible.", filename, f"{loc}.with.persist-credentials")
-                    if str(with_args.get("ref", "")).startswith("refs/pull/"):
+                    ref_value = str(with_args.get("ref", ""))
+                    if (ref_value.startswith("refs/pull/")
+                            or re.search(r"\$\{\{\s*github\.event\.pull_request\.head\.(?:sha|ref)\s*\}\}", ref_value, re.IGNORECASE)):
                         checkout_untrusted_ref = True
             run = step.get("run")
             if isinstance(run, str) and UNTRUSTED_CONTEXT.search(run):
