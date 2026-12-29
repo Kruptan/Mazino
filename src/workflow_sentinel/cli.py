@@ -41,7 +41,11 @@ def main(argv=None):
     else:
         output = "No workflow security findings."
     if args.output:
-        Path(args.output).write_text(output + "\n", encoding="utf-8")
+        try:
+            Path(args.output).write_text(output + "\n", encoding="utf-8")
+        except OSError as exc:
+            print(f"Cannot write output {args.output}: {exc}", file=sys.stderr)
+            return 2
     else:
         print(output)
     threshold = SEVERITY[args.fail_on]
