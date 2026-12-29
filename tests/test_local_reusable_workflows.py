@@ -9,10 +9,10 @@ def test_scan_expands_local_reusable_workflow(tmp_path: Path):
     caller = workflows / "caller.yml"
     callee = workflows / "reusable.yml"
     caller.write_text(
-        "on: push\njobs:\n  call:\n    uses: ./.github/workflows/reusable.yml\n",
+        "on: push\npermissions:\n  contents: read\njobs:\n  call:\n    uses: ./.github/workflows/reusable.yml\n",
         encoding="utf-8",
     )
-    callee.write_text("jobs:\n  build:\n    steps: []\n", encoding="utf-8")
+    callee.write_text("permissions:\n  contents: read\njobs:\n  build:\n    steps: []\n", encoding="utf-8")
     assert scan(caller) == []
 
 
