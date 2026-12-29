@@ -11,3 +11,4 @@
 | WS007 | high | An external action or reusable workflow is missing from the lockfile or does not match its approved SHA. | Add the exact repository path and reviewed 40-character SHA to the lockfile. |
 
 Severity is a triage aid, not a guarantee of exploitability. See security-model.md for assumptions and limitations.
+| WS009 | high | A local reusable workflow reference cannot be resolved inside the repository. | Correct the relative path and keep the target under .github/workflows. |\n
