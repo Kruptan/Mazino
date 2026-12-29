@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use workflow-sentinel in research or technical work, please cite it."
+title: "workflow-sentinel"
+type: software
+authors:
+  - family-names: Gusha
+    given-names: Mykyta
+repository-code: "https://github.com/Kruptan/Mazino"
+license: MIT
+version: 0.1.0
