@@ -6,7 +6,7 @@ from workflow_sentinel.cli import main
 def test_combined_baseline_config_write_and_fail_on_contract(tmp_path):
     workflow = tmp_path / "ci.yml"
     workflow.write_text(
-        "permissions:\n  contents: read\njobs:\n  build:\n    steps:\n      - uses: actions/checkout@v4\n",
+        "permissions:\n  contents: read\njobs:\n  build:\n    steps:\n      - uses: actions/checkout@v4\n        with:\n          persist-credentials: false\n",
         encoding="utf-8",
     )
     baseline = tmp_path / "baseline.json"
