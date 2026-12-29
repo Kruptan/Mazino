@@ -77,7 +77,7 @@ def _source_mark(root, location: str):
 
 
 _SUPPRESSION = re.compile(
-    r'workflow-sentinel: ignore (WS\\d{3}) reason="([^"]+)" expires=(\\d{4}-\\d{2}-\\d{2})'
+    r'workflow-sentinel: ignore (WS\d{3}) reason="([^"]+)" expires=(\d{4}-\d{2}-\d{2})'
 )
 
 
