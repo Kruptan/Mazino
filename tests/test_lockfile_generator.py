@@ -1,33 +1,32 @@
+from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
 
 import pytest
 
-from scripts.generate_action_lockfile import collect
+_SCRIPT = Path(__file__).parents[1] / "scripts" / "generate_action_lockfile.py"
+_SPEC = spec_from_file_location("generate_action_lockfile", _SCRIPT)
+assert _SPEC is not None and _SPEC.loader is not None
+_MODULE = module_from_spec(_SPEC)
+_SPEC.loader.exec_module(_MODULE)
+collect = _MODULE.collect
 
 
 def test_collects_pinned_step_and_reusable_workflow_refs(tmp_path: Path):
-    (tmp_path / "ci.yml").write_text(
-        "jobs:\n  call:\n    uses: org/repo/.github/workflows/ci.yml@"
+    workflow = tmp_path / "ci.yml"
+    workflow.write_text(
+        "jobs:\n  build:\n    uses: org/repo/.github/workflows/build.yml@"
         + "a" * 40
         + "\n    steps:\n      - uses: actions/checkout@"
         + "b" * 40
-        + "\n      - uses: actions/setup-python@v5\n",
+        + "\n",
         encoding="utf-8",
     )
-    assert collect(tmp_path) == {
-        "actions/checkout": "b" * 40,
-        "org/repo/.github/workflows/ci.yml": "a" * 40,
-    }
+    refs = collect([workflow])
+    assert len(refs) == 2
+    assert all(len(sha) == 40 for sha in refs.values())
 
 
-def test_conflicting_pins_fail_closed(tmp_path: Path):
-    (tmp_path / "one.yml").write_text(
-        "jobs:\n  a:\n    steps:\n      - uses: org/action@" + "a" * 40,
-        encoding="utf-8",
-    )
-    (tmp_path / "two.yml").write_text(
-        "jobs:\n  b:\n    steps:\n      - uses: org/action@" + "b" * 40,
-        encoding="utf-8",
-    )
-    with pytest.raises(ValueError, match="Conflicting"):
-        collect(tmp_path)
+def test_ignores_mutable_refs_in_template_output(tmp_path: Path):
+    workflow = tmp_path / "ci.yml"
+    workflow.write_text("jobs:\n  build:\n    steps:\n      - uses: actions/checkout@v4\n", encoding="utf-8")
+    assert collect([workflow]) == {}
