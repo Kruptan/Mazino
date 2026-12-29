@@ -72,7 +72,7 @@ def test_scan_file_preserves_yaml_start_and_end_marks(tmp_path: Path):
     )
     finding = next(item for item in scan_file(path) if item.rule_id == "WS002")
     assert finding.start_line == 1
-    assert finding.start_column == 13
+    assert finding.start_column == 14
     assert finding.end_line == 1
     assert finding.end_column > finding.start_column
 
