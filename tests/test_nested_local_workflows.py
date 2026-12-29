@@ -21,4 +21,4 @@ def test_scan_expands_nested_local_reusable_workflow_chain(tmp_path: Path):
 
     findings = scan(caller)
     assert sum(item.rule_id == "WS002" for item in findings) == 1
-    assert any(item.file == str(leaf) and item.rule_id == "WS002" for item in findings)
+    assert any(item.file == ".github/workflows/leaf.yml" and item.rule_id == "WS002" for item in findings)
