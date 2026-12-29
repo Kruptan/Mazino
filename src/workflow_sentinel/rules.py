@@ -1,6 +1,6 @@
 """Security rules for GitHub Actions workflow documents."""
 from dataclasses import asdict, dataclass
-from typing import Any
+from typing import Any, Optional
 import re
 
 UNTRUSTED_CONTEXT = re.compile(
@@ -20,6 +20,8 @@ class Finding:
     message: str
     file: str
     location: str
+    start_line: Optional[int] = None
+    start_column: Optional[int] = None
     def to_dict(self) -> dict[str, str]:
         return asdict(self)
 
