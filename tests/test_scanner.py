@@ -70,7 +70,7 @@ def test_cli_lists_machine_readable_rule_catalog(capsys):
     assert main(["--list-rules"]) == 0
     import json
     catalog = json.loads(capsys.readouterr().out)
-    assert {item["id"] for item in catalog} == {f"WS{i:03d}" for i in range(1, 8)}
+    assert {item["id"] for item in catalog} == {f"WS{i:03d}" for i in range(1, 10)}
     assert all(item["title"] and item["remediation"] for item in catalog)
 
 
