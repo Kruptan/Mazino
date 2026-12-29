@@ -1,10 +1,10 @@
 """Workflow discovery, parsing, and security analysis."""
 import re
+from dataclasses import replace
 from datetime import date
 from pathlib import Path
-from dataclasses import replace
-import re
 from typing import Any, Optional
+
 import yaml
 
 
