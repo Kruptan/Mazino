@@ -28,3 +28,8 @@ Consumers should tolerate optional source coordinates being `null`.
 | `critical` | `error` |
 
 Treat SARIF as a machine-readable report, not as a guarantee that a finding is exploitable. Preserve the original rule ID and severity properties when transforming results.
+
+
+## SARIF invocation metadata
+
+Each SARIF run includes an invocation record. Successful scans set `executionSuccessful` to true. When a scan fails before findings can be produced, the CLI still emits a SARIF document when SARIF output was requested: the invocation is marked unsuccessful and the scan-level error is represented as a `toolExecutionNotifications` error. Findings remain in `results`; they are not duplicated as execution notifications.
