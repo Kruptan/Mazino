@@ -10,6 +10,7 @@ def test_combined_baseline_config_write_and_fail_on_contract(tmp_path):
         encoding="utf-8",
     )
     baseline = tmp_path / "baseline.json"
+    baseline.write_text('{"version": 1, "fingerprints": []}\n', encoding="utf-8")
     config = tmp_path / "config.yml"
     config.write_text("rules:\n  WS003:\n    severity: critical\n", encoding="utf-8")
     output = tmp_path / "report.json"
