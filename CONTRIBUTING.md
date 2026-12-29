@@ -29,3 +29,8 @@ pytest
 - [ ] New behavior has test coverage.
 - [ ] Documentation is updated where needed.
 - [ ] Findings are phrased as guidance, not unsupported claims.
+
+
+## Architecture and rule development
+
+Read the [architecture overview](docs/architecture.md), [pipeline diagram](docs/architecture-flow.md), and [rule authoring guide](docs/adding-rules.md) before changing scanner internals or adding a WS rule.
