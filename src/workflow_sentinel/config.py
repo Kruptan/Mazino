@@ -40,7 +40,7 @@ def apply_config(findings: list[Finding], config: dict[str, Any]) -> list[Findin
         options = config["rules"].get(finding.rule_id, {})
         if options.get("enabled", True) is False:
             continue
-        if any(fnmatch(finding.file, pattern) or fnmatch("/" + finding.file, pattern) for pattern in config["ignore_paths"]):
+        normalized_file = finding.file.replace("\\\\", "/")\n        if any(\n            fnmatch(normalized_file, pattern.replace("\\\\", "/"))\n            or fnmatch("/" + normalized_file, pattern.replace("\\\\", "/"))\n            for pattern in config["ignore_paths"]\n        ):
             continue
         result.append(replace(finding, severity=options.get("severity", finding.severity)))
     return result
