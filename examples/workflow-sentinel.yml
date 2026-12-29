@@ -1,0 +1,10 @@
+# workflow-sentinel configuration
+rules:
+  WS001:
+    enabled: true
+  WS003:
+    severity: high
+  WS005:
+    enabled: false
+ignore_paths:
+  - ".github/workflows/legacy/**"
