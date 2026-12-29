@@ -62,3 +62,28 @@ def test_discovery_honors_custom_excluded_directory_names(tmp_path: Path):
     skip.write_text("jobs: {}\n", encoding="utf-8")
 
     assert discover_workflows(tmp_path, exclude_dirs={"fixtures"}) == [keep]
+
+
+def test_scan_file_preserves_yaml_start_and_end_marks(tmp_path: Path):
+    path = tmp_path / "workflow.yml"
+    path.write_text(
+        "permissions: write-all\\njobs: {}\\n",
+        encoding="utf-8",
+    )
+    finding = next(item for item in scan_file(path) if item.rule_id == "WS002")
+    assert finding.start_line == 1
+    assert finding.start_column == 13
+    assert finding.end_line == 1
+    assert finding.end_column > finding.start_column
+
+
+def test_sarif_includes_end_line_and_column(tmp_path: Path):
+    from workflow_sentinel.cli import to_sarif
+
+    path = tmp_path / "workflow.yml"
+    path.write_text("permissions: write-all\\njobs: {}\\n", encoding="utf-8")
+    finding = next(item for item in scan_file(path) if item.rule_id == "WS002")
+    region = to_sarif([finding])["runs"][0]["results"][0]["locations"][0]["physicalLocation"]["region"]
+    assert region["startLine"] == 1
+    assert region["endLine"] == 1
+    assert region["endColumn"] > region["startColumn"]
