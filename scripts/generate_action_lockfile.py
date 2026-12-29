@@ -46,7 +46,7 @@ def main(argv=None) -> int:
     try:
         actions = collect(args.path)
         args.output.write_text(
-            json.dumps({"version": 1, "actions": actions}, indent=2) + "\\n",
+            json.dumps({"version": 1, "actions": actions}, indent=2) + "\n",
             encoding="utf-8",
         )
     except (OSError, UnicodeError, yaml.YAMLError, ValueError) as exc:
