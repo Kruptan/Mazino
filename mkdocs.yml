@@ -6,5 +6,6 @@ nav:
   - Home: index.md
   - Security model: security-model.md
   - Rule catalog: rule-catalog.md
+  - Configuration schema: config.schema.json
   - Configuration: configuration.md
   - Baselines: baselines.md
