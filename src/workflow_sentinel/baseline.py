@@ -2,8 +2,11 @@
 import hashlib
 import json
 from pathlib import Path
+import re
 
 from .rules import Finding
+
+FINGERPRINT_PATTERN = re.compile(r"^[0-9a-f]{64}$", re.IGNORECASE)
 
 
 def fingerprint(finding: Finding) -> str:
@@ -19,7 +22,10 @@ def load_baseline(path: Path) -> set[str]:
     if not isinstance(data, dict) or data.get("version") != 1:
         raise ValueError(f"Unsupported baseline format: {path}")
     fingerprints = data.get("fingerprints")
-    if not isinstance(fingerprints, list) or not all(isinstance(item, str) and len(item) == 64 for item in fingerprints):
+    if not isinstance(fingerprints, list) or not all(
+        isinstance(item, str) and FINGERPRINT_PATTERN.fullmatch(item)
+        for item in fingerprints
+    ):
         raise ValueError(f"Invalid fingerprints in baseline: {path}")
     return set(fingerprints)
 
