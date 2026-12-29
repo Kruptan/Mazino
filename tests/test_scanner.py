@@ -62,3 +62,13 @@ def test_discovery_honors_custom_excluded_directory_names(tmp_path: Path):
     skip.write_text("jobs: {}\n", encoding="utf-8")
 
     assert discover_workflows(tmp_path, exclude_dirs={"fixtures"}) == [keep]
+
+
+def test_cli_lists_machine_readable_rule_catalog(capsys):
+    from workflow_sentinel.cli import main
+
+    assert main(["--list-rules"]) == 0
+    import json
+    catalog = json.loads(capsys.readouterr().out)
+    assert {item["id"] for item in catalog} == {f"WS{i:03d}" for i in range(1, 8)}
+    assert all(item["title"] and item["remediation"] for item in catalog)
