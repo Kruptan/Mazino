@@ -21,4 +21,4 @@ Export the current rule metadata as JSON:
 workflow-sentinel --list-rules
 ```
 
-The configuration JSON Schema is published at [schemas/config.schema.json](../schemas/config.schema.json). The exported catalog is generated from the rule metadata registered in the package.
+The configuration JSON Schema is published at [schemas/config.schema.json](config.schema.json). The exported catalog is generated from the rule metadata registered in the package.
