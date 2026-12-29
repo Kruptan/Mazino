@@ -30,3 +30,8 @@ python scripts/generate_action_lockfile.py .github/workflows --output action-loc
 ```
 
 Mutable tags and branches are deliberately skipped. Conflicting SHAs for the same dependency fail closed. Review the generated entries against trusted upstream sources before committing the lockfile; this helper does not resolve or verify remote tags.
+
+
+## Dependency path identity
+
+Lockfile keys preserve the exact path spelling found in the uses reference. Owner, repository, and nested path casing are not silently rewritten: the scanner compares the key to the workflow reference as written. Keys must contain at least an owner and repository segment, may not contain whitespace, backslashes, empty segments, dot or dot-dot traversal segments, or an embedded at-sign ref separator. The generator and validator use the same path validation. SHA values are compared case-insensitively, but dependency path identity is preserved.
