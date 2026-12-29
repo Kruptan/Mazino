@@ -22,6 +22,8 @@ class Finding:
     location: str
     start_line: Optional[int] = None
     start_column: Optional[int] = None
+    end_line: Optional[int] = None
+    end_column: Optional[int] = None
     def to_dict(self) -> dict[str, str]:
         return asdict(self)
 
