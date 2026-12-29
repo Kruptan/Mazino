@@ -9,7 +9,13 @@ def discover_workflows(target: Path) -> list[Path]:
         return [target] if target.suffix.lower() in {".yml", ".yaml"} else []
     if not target.is_dir():
         raise FileNotFoundError(f"Path does not exist: {target}")
-    return sorted(p for p in target.rglob("*") if p.is_file() and p.suffix.lower() in {".yml", ".yaml"})
+    ignored_directories = {".git", ".venv", "venv", "node_modules", "vendor", "__pycache__"}
+    return sorted(
+        p for p in target.rglob("*")
+        if p.is_file()
+        and p.suffix.lower() in {".yml", ".yaml"}
+        and not ignored_directories.intersection(p.parts)
+    )
 
 def scan_file(path: Path) -> list[Finding]:
     try:
