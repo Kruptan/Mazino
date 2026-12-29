@@ -130,7 +130,7 @@ def _apply_suppressions(source: str, findings: list[Finding], filename: str) -> 
     return [finding for index, finding in enumerate(findings) if index not in suppressed] + diagnostics
 
 
-def scan_file(path: Path, action_lock: Optional[dict[str, str]] = None) -> list[Finding]:
+def scan_file(path: Path, action_lock: Optional[dict[str, str]] = None, filename: str | None = None) -> list[Finding]:
     try:
         source = path.read_text(encoding="utf-8")
         document: Any = yaml.load(source, Loader=UniqueKeyLoader)
@@ -138,7 +138,8 @@ def scan_file(path: Path, action_lock: Optional[dict[str, str]] = None) -> list[
         raise ValueError(f"Cannot read workflow {path}: {exc}") from exc
     if not isinstance(document, dict):
         raise ValueError(f"Workflow must contain a YAML mapping: {path}")
-    findings = analyze_workflow(document, str(path), action_lock=action_lock)
+    display_name = filename or str(path)
+    findings = analyze_workflow(document, display_name, action_lock=action_lock)
     root = yaml.compose(source, Loader=UniqueKeyLoader)
     located = []
     for finding in findings:
@@ -152,7 +153,7 @@ def scan_file(path: Path, action_lock: Optional[dict[str, str]] = None) -> list[
             end_line=end.line + 1 if end else None,
             end_column=end.column + 1 if end else None,
         ))
-    return _apply_suppressions(source, located, str(path))
+    return _apply_suppressions(source, located, display_name)
 
 def _repository_root(target: Path) -> Path:
     resolved = target.resolve()
@@ -175,7 +176,11 @@ def scan(target: Path, exclude_dirs=None, action_lock: dict[str, str] | None = N
         if path in visited:
             continue
         visited.add(path)
-        findings.extend(scan_file(path, action_lock=action_lock))
+        try:
+            display_name = path.relative_to(root.resolve()).as_posix()
+        except ValueError:
+            display_name = path.name
+        findings.extend(scan_file(path, action_lock=action_lock, filename=display_name))
         try:
             document = yaml.load(path.read_text(encoding="utf-8"), Loader=UniqueKeyLoader)
         except (OSError, UnicodeError, yaml.YAMLError):
