@@ -11,3 +11,14 @@
 | WS007 | high | An external action or reusable workflow is missing from the lockfile or does not match its approved SHA. | Add the exact repository path and reviewed 40-character SHA to the lockfile. |
 
 Severity is a triage aid, not a guarantee of exploitability. See security-model.md for assumptions and limitations.
+
+
+## Machine-readable catalog
+
+Export the current rule metadata as JSON:
+
+```bash
+workflow-sentinel --list-rules
+```
+
+The configuration JSON Schema is published at [schemas/config.schema.json](../schemas/config.schema.json). The exported catalog is generated from the rule metadata registered in the package.
