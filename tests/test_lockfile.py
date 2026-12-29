@@ -10,7 +10,7 @@ def test_lockfile_accepts_exact_sha_and_flags_missing_or_mismatched_entries():
         {"uses": "actions/setup-python@v5"},
         {"uses": "actions/cache@" + ("b" * 40)},
     ]}}}
-    findings = analyze_workflow(workflow, "ci.yml", action_lock={"actions/checkout": LOCKED, "actions/setup-python": LOCKED})
+    findings = analyze_workflow(workflow, "ci.yml", action_lock={"actions/checkout": LOCKED, "actions/cache": "c" * 40})
     lock_findings = [item for item in findings if item.rule_id == "WS007"]
     assert len(lock_findings) == 2
     assert "missing from the action lockfile" in lock_findings[0].message
