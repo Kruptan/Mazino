@@ -71,7 +71,7 @@ def _source_mark(root, location: str):
             if match is None:
                 return None
             node = match
-    return node.start_mark if node is not None else None
+    return node if node is not None else None
 
 
 def scan_file(path: Path, action_lock: Optional[dict[str, str]] = None) -> list[Finding]:
@@ -86,11 +86,15 @@ def scan_file(path: Path, action_lock: Optional[dict[str, str]] = None) -> list[
     root = yaml.compose(source, Loader=UniqueKeyLoader)
     located = []
     for finding in findings:
-        mark = _source_mark(root, finding.location)
+        node = _source_mark(root, finding.location)
+        mark = node.start_mark if node else None
+        end_mark = node.end_mark if node else None
         located.append(replace(
             finding,
             start_line=mark.line + 1 if mark else None,
             start_column=mark.column + 1 if mark else None,
+            end_line=end_mark.line + 1 if end_mark else None,
+            end_column=end_mark.column + 1 if end_mark else None,
         ))
     return located
 
