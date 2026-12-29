@@ -1,5 +1,7 @@
 """Workflow discovery, parsing, and security analysis."""
 from pathlib import Path
+from datetime import date
+import re
 from dataclasses import replace
 import re
 from typing import Any, Optional
@@ -74,6 +76,44 @@ def _source_mark(root, location: str):
     return node.start_mark if node is not None else None
 
 
+
+_SUPPRESSION = re.compile(
+    r'workflow-sentinel: ignore (WS\\d{3}) reason="([^"]+)" expires=(\\d{4}-\\d{2}-\\d{2})'
+)
+
+
+def _apply_suppressions(source: str, findings: list[Finding], filename: str) -> list[Finding]:
+    lines = source.splitlines()
+    suppressed = set()
+    diagnostics = []
+    for line_number, line in enumerate(lines, 1):
+        if "workflow-sentinel: ignore" not in line:
+            continue
+        match = _SUPPRESSION.search(line)
+        if not match:
+            diagnostics.append(Finding(
+                "WS008", "warning", "Malformed suppression directive; expected rule ID, quoted reason, and ISO expiry date.",
+                filename, f"line:{line_number}", line_number, 1,
+            ))
+            continue
+        rule_id, reason, expiry_text = match.groups()
+        try:
+            expiry = date.fromisoformat(expiry_text)
+        except ValueError:
+            expiry = date.min
+        if not reason.strip():
+            diagnostics.append(Finding("WS008", "warning", "Suppression reason must not be empty.", filename, f"line:{line_number}", line_number, 1))
+        elif expiry < date.today():
+            diagnostics.append(Finding("WS008", "warning", f"Suppression for {rule_id} expired on {expiry_text}.", filename, f"line:{line_number}", line_number, 1))
+        else:
+            matches = [item for item in findings if item.rule_id == rule_id and item.start_line == line_number]
+            if matches:
+                suppressed.update(id(item) for item in matches)
+            else:
+                diagnostics.append(Finding("WS008", "warning", f"Unused suppression for {rule_id}; no matching finding starts on this line.", filename, f"line:{line_number}", line_number, 1))
+    return [item for item in findings if id(item) not in suppressed] + diagnostics
+
+
 def scan_file(path: Path, action_lock: Optional[dict[str, str]] = None) -> list[Finding]:
     try:
         source = path.read_text(encoding="utf-8")
@@ -92,7 +132,7 @@ def scan_file(path: Path, action_lock: Optional[dict[str, str]] = None) -> list[
             start_line=mark.line + 1 if mark else None,
             start_column=mark.column + 1 if mark else None,
         ))
-    return located
+    return _apply_suppressions(source, located, str(path))
 
 def scan(target: Path, exclude_dirs=None, action_lock: dict[str, str] | None = None) -> list[Finding]:
     files = discover_workflows(target, exclude_dirs=exclude_dirs)
