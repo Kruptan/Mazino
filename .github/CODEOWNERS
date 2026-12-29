@@ -1,0 +1,3 @@
+# Security-sensitive areas
+/.github/workflows/ @Kruptan
+/src/workflow_sentinel/ @Kruptan
