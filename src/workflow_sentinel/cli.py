@@ -10,11 +10,18 @@ from .config import apply_config, load_config
 from .lockfile import load_lockfile
 from .rules import RULE_CATALOG
 SEVERITY = {"info": 0, "warning": 1, "high": 2, "critical": 3}
+
+
+def _sarif_level(severity: str) -> str:
+    return {"info": "note", "warning": "warning", "high": "error", "critical": "error"}[severity]
+
+
 def to_sarif(findings):
     rules, results = {}, []
     for finding in findings:
-        rules[finding.rule_id] = {"id": finding.rule_id, "shortDescription": {"text": finding.rule_id}, "fullDescription": {"text": finding.message}, "helpUri": "https://github.com/Kruptan/Mazino/blob/main/docs/rule-catalog.md", "defaultConfiguration": {"level": "error" if finding.severity in {"high", "critical"} else "warning"}}
-        results.append({"ruleId": finding.rule_id, "level": "error" if finding.severity in {"high", "critical"} else "warning", "message": {"text": finding.message}, "locations": [{"physicalLocation": {"artifactLocation": {"uri": finding.file}, "region": ({**({"startLine": finding.start_line} if finding.start_line else {}), **({"startColumn": finding.start_column} if finding.start_column else {}), **({"endLine": finding.end_line} if finding.end_line else {}), **({"endColumn": finding.end_column} if finding.end_column else {})})}}], "properties": {"severity": finding.severity, "location": finding.location}})
+        level = _sarif_level(finding.severity)
+        rules[finding.rule_id] = {"id": finding.rule_id, "shortDescription": {"text": finding.rule_id}, "fullDescription": {"text": finding.message}, "helpUri": "https://github.com/Kruptan/Mazino/blob/main/docs/rule-catalog.md", "defaultConfiguration": {"level": level}}
+        results.append({"ruleId": finding.rule_id, "level": level, "message": {"text": finding.message}, "locations": [{"physicalLocation": {"artifactLocation": {"uri": finding.file}, "region": ({**({"startLine": finding.start_line} if finding.start_line else {}), **({"startColumn": finding.start_column} if finding.start_column else {}), **({"endLine": finding.end_line} if finding.end_line else {}), **({"endColumn": finding.end_column} if finding.end_column else {})})}}], "properties": {"severity": finding.severity, "location": finding.location}})
     return {"version": "2.1.0", "$schema": "https://json.schemastore.org/sarif-2.1.0.json", "runs": [{"tool": {"driver": {"name": "workflow-sentinel", "version": __version__, "rules": list(rules.values())}}, "results": results}]}
 def build_parser():
     parser = argparse.ArgumentParser(prog="workflow-sentinel", description="Scan GitHub Actions workflows for common security footguns.")
