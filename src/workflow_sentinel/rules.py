@@ -2,8 +2,17 @@
 from dataclasses import asdict, dataclass
 from typing import Any
 import re
-UNTRUSTED_CONTEXT = re.compile(r"\$\{\{\s*github\.event\.(?:issue|pull_request|comment|review|discussion)\.(?:title|body|head\.ref|head\.label|comment\.body)\s*\}\}", re.IGNORECASE)
+
+UNTRUSTED_CONTEXT = re.compile(
+    r"\$\{\{\s*github\.(?:"
+    r"event\.(?:issue|pull_request|comment|review|discussion)\."
+    r"(?:title|body|head\.ref|head\.label|comment\.body)|"
+    r"event\.head_commit\.message|head_ref|ref|ref_name"
+    r")\s*\}\}",
+    re.IGNORECASE,
+)
 SHA = re.compile(r"^[0-9a-f]{40}$", re.IGNORECASE)
+
 @dataclass(frozen=True)
 class Finding:
     rule_id: str
@@ -13,10 +22,13 @@ class Finding:
     location: str
     def to_dict(self) -> dict[str, str]:
         return asdict(self)
+
 def _mapping(value: Any) -> dict[str, Any]:
     return value if isinstance(value, dict) else {}
+
 def _add(out, rule, severity, message, filename, location):
     out.append(Finding(rule, severity, message, filename, location))
+
 def analyze_workflow(workflow: dict[str, Any], filename: str) -> list[Finding]:
     findings: list[Finding] = []
     jobs = _mapping(workflow.get("jobs"))
