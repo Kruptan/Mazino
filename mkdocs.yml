@@ -9,3 +9,5 @@ nav:
   - Configuration schema: config.schema.json
   - Configuration: configuration.md
   - Baselines: baselines.md
+  - Rule coverage matrix: rule-coverage-matrix.md
+  - Mutation testing: mutation-testing.md
