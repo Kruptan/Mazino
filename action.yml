@@ -21,4 +21,7 @@ runs:
       run: python -m pip install "${{ github.action_path }}"
     - name: Scan workflows
       shell: bash
-      run: workflow-sentinel "${{ inputs.path }}" --fail-on "${{ inputs.fail-on }}"
+      env:
+        WORKFLOW_SENTINEL_PATH: ${{ inputs.path }}
+        WORKFLOW_SENTINEL_FAIL_ON: ${{ inputs.fail-on }}
+      run: workflow-sentinel "$WORKFLOW_SENTINEL_PATH" --fail-on "$WORKFLOW_SENTINEL_FAIL_ON"
