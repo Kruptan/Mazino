@@ -6,6 +6,7 @@ A practical security scanner for GitHub Actions workflows.
 python -m pip install .
 workflow-sentinel .github/workflows
 workflow-sentinel .github/workflows --format sarif --output results.sarif
+workflow-sentinel . --exclude-dir fixtures --exclude-dir generated
 ```
 
 ## Checks

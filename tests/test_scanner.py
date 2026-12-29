@@ -1,7 +1,7 @@
 from pathlib import Path
 import pytest
 from workflow_sentinel.rules import analyze_workflow
-from workflow_sentinel.scanner import scan_file
+from workflow_sentinel.scanner import discover_workflows, scan_file
 
 def test_flags_mutable_action_reference():
     workflow = {"jobs": {"build": {"steps": [{"uses": "actions/checkout@v4"}]}}}
@@ -51,3 +51,14 @@ def test_cli_version_flag(capsys):
         main(["--version"])
     assert exc.value.code == 0
     assert __version__ in capsys.readouterr().out
+
+
+def test_discovery_honors_custom_excluded_directory_names(tmp_path: Path):
+    keep = tmp_path / "workflows" / "project" / "ci.yml"
+    skip = tmp_path / "workflows" / "fixtures" / "sample.yml"
+    keep.parent.mkdir(parents=True)
+    skip.parent.mkdir(parents=True)
+    keep.write_text("jobs: {}\n", encoding="utf-8")
+    skip.write_text("jobs: {}\n", encoding="utf-8")
+
+    assert discover_workflows(tmp_path, exclude_dirs={"fixtures"}) == [keep]

@@ -30,12 +30,12 @@ UniqueKeyLoader.add_constructor(
 )
 from .rules import Finding, analyze_workflow
 
-def discover_workflows(target: Path) -> list[Path]:
+def discover_workflows(target: Path, exclude_dirs=None) -> list[Path]:
     if target.is_file():
         return [target] if target.suffix.lower() in {".yml", ".yaml"} else []
     if not target.is_dir():
         raise FileNotFoundError(f"Path does not exist: {target}")
-    ignored_directories = {".git", ".venv", "venv", "node_modules", "vendor", "__pycache__"}
+    ignored_directories = {".git", ".venv", "venv", "node_modules", "vendor", "__pycache__"} | set(exclude_dirs or [])
     return sorted(
         p for p in target.rglob("*")
         if p.is_file()
@@ -52,8 +52,8 @@ def scan_file(path: Path) -> list[Finding]:
         raise ValueError(f"Workflow must contain a YAML mapping: {path}")
     return analyze_workflow(document, str(path))
 
-def scan(target: Path) -> list[Finding]:
-    files = discover_workflows(target)
+def scan(target: Path, exclude_dirs=None) -> list[Finding]:
+    files = discover_workflows(target, exclude_dirs=exclude_dirs)
     if not files:
         raise ValueError(f"No .yml or .yaml workflow files found in {target}")
     findings: list[Finding] = []
