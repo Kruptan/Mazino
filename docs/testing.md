@@ -20,3 +20,8 @@ pytest tests/test_scanner_yaml_edges.py tests/test_local_reusable_workflows.py -
 ```
 
 Mutation testing is a planned extended quality gate, not currently part of the installed test command. It should be introduced with a pinned tool, selected security-rule targets, a reproducible configuration, and a scheduled or manually triggered CI job so ordinary pull requests remain fast. Do not interpret the current property suite as mutation-test coverage.
+
+
+## Parser property tests
+
+The scanner property suite also generates bounded YAML-shaped mappings and malformed text. It checks that accepted mappings produce deterministic finding lists, invalid documents fail with the documented ValueError boundary, and source coordinates remain within the generated input. The examples are derandomized and capped to keep pull-request CI predictable.
