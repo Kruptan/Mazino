@@ -15,4 +15,4 @@ def test_shared_local_reusable_workflow_is_scanned_once(tmp_path: Path):
     callee.write_text("permissions: write-all\njobs: {}\n", encoding="utf-8")
 
     findings = scan(caller)
-    assert sum(item.rule_id == "WS002" and item.file == str(callee) for item in findings) == 1
+    assert sum(item.rule_id == "WS002" and item.file == ".github/workflows/shared.yml" for item in findings) == 1
