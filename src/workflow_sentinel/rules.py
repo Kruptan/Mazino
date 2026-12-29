@@ -31,7 +31,7 @@ def _mapping(value: Any) -> dict[str, Any]:
 def _add(out, rule, severity, message, filename, location):
     out.append(Finding(rule, severity, message, filename, location))
 
-def analyze_workflow(workflow: dict[str, Any], filename: str, action_lock: dict[str, str] | None = None) -> list[Finding]:
+def analyze_workflow(workflow: dict[str, Any], filename: str, action_lock: Optional[dict[str, str]] = None) -> list[Finding]:
     findings: list[Finding] = []
     def check_lock(uses: Any, location: str) -> None:
         if not action_lock or not isinstance(uses, str) or uses.startswith("./") or "@" not in uses:
