@@ -13,6 +13,10 @@ The checks focus on risks that arise when workflows process untrusted pull-reque
 - A missing finding is not evidence that a workflow is secure.
 - Some findings are intentionally conservative and may require human review.
 
+## Rule-to-threat traceability
+
+The [rule coverage matrix](rule-coverage-matrix.md) maps every implemented WS rule to its threat context, assumptions, known blind spots, and regression-test modules. Keep that matrix synchronized when adding or materially changing a rule.
+
 ## Recommended response
 
 1. Set explicit least-privilege permissions at workflow or job level.
