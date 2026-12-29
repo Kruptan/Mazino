@@ -19,3 +19,14 @@ workflow-sentinel .github/workflows --lockfile action-lockfile.json
 ```
 
 When enabled, WS007 is emitted if an external reference is absent from the lockfile or does not exactly match its approved SHA. Local actions (for example `./.github/actions/test`) are not checked. The lockfile validates references; it does not resolve tags or fetch upstream repositories. Obtain and review SHAs from trusted upstream release information before updating the lock.
+
+
+## Generate a lockfile template
+
+The helper script extracts only references that are already pinned to full commit SHAs:
+
+```bash
+python scripts/generate_action_lockfile.py .github/workflows --output action-lockfile.json
+```
+
+Mutable tags and branches are deliberately skipped. Conflicting SHAs for the same dependency fail closed. Review the generated entries against trusted upstream sources before committing the lockfile; this helper does not resolve or verify remote tags.
