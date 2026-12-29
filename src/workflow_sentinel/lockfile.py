@@ -10,6 +10,21 @@ class _DuplicateLockfileKey(ValueError):
     """Raised when a JSON object repeats a key."""
 
 
+def valid_dependency_name(name: str) -> bool:
+    """Return whether a lockfile key is a safe, unambiguous GitHub dependency path."""
+    if not isinstance(name, str) or not name or name != name.strip():
+        return False
+    if any(character.isspace() for character in name) or "\\" in name or "@" in name:
+        return False
+    parts = name.split("/")
+    return (
+        len(parts) >= 2
+        and all(part not in {"", ".", ".."} for part in parts)
+        and all(re.fullmatch(r"[A-Za-z0-9_.-]+", part) for part in parts[:2])
+        and all(re.fullmatch(r"[A-Za-z0-9_.-]+", part) for part in parts[2:])
+    )
+
+
 def _unique_object(pairs):
     result = {}
     for key, value in pairs:
@@ -30,6 +45,6 @@ def load_lockfile(path: Path) -> dict[str, str]:
         raise ValueError("Action lockfile must contain version: 1 and an actions mapping.")
     actions = data["actions"]
     for name, sha in actions.items():
-        if not isinstance(name, str) or not name or not isinstance(sha, str) or not LOCKED_SHA.fullmatch(sha):
-            raise ValueError(f"Invalid locked action entry: {name!r}. Expected a full 40-character SHA.")
+        if not valid_dependency_name(name) or not isinstance(sha, str) or not LOCKED_SHA.fullmatch(sha):
+            raise ValueError(f"Invalid locked action entry: {name!r}. Expected a valid dependency path and full 40-character SHA.")
     return actions
