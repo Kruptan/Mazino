@@ -13,6 +13,7 @@ keywords = ["github-actions", "security", "devsecops", "ci", "sarif"]
 dependencies = ["PyYAML>=6.0"]
 [project.optional-dependencies]
 dev = ["pytest>=7.0", "hypothesis>=6.100"]
+mutation = ["mutmut==3.3.1"]
 [project.scripts]
 workflow-sentinel = "workflow_sentinel.cli:main"
 [tool.setuptools.packages.find]
@@ -22,3 +23,14 @@ testpaths = ["tests"]
 
 [tool.setuptools.package-data]
 workflow_sentinel = ["py.typed"]
+
+[tool.mutmut]
+source_paths = ["src/workflow_sentinel"]
+only_mutate = ["src/workflow_sentinel/rules.py"]
+pytest_add_cli_args_test_selection = [
+  "tests/test_rules_permissions.py",
+  "tests/test_rules_untrusted_context.py",
+  "tests/test_rules_checkout.py",
+  "tests/test_lockfile.py",
+]
+mutants_dir = ".mutmut-cache"
