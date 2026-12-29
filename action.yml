@@ -35,3 +35,7 @@ runs:
         else
           workflow-sentinel "$WORKFLOW_SENTINEL_PATH" --fail-on "$WORKFLOW_SENTINEL_FAIL_ON"
         fi
+
+branding:
+  icon: shield
+  color: blue

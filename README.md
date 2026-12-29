@@ -28,3 +28,16 @@ pytest
 ```
 
 MIT licensed.
+
+## GitHub Action
+
+Use the composite action from a reviewed immutable revision:
+
+```yaml
+- uses: Kruptan/Mazino@<full-commit-sha>
+  with:
+    path: .github/workflows
+    fail-on: warning
+```
+
+Inputs: `path` selects the workflow file or directory, `fail-on` controls the failure threshold, and `exclude-dir` may be repeated through the CLI or supplied as the action's optional input. Review the scanner's findings before treating them as proof of exploitability.
