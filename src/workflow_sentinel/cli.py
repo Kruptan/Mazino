@@ -6,6 +6,7 @@ import sys
 from . import __version__
 from .scanner import scan
 from .baseline import filter_new_findings, load_baseline, write_baseline
+from .config import apply_config, load_config
 SEVERITY = {"info": 0, "warning": 1, "high": 2, "critical": 3}
 def to_sarif(findings):
     rules, results = {}, []
@@ -22,6 +23,7 @@ def build_parser():
     parser.add_argument("--fail-on", choices=tuple(SEVERITY), default="warning")
     parser.add_argument("--baseline", help="Ignore findings already recorded in a JSON baseline.")
     parser.add_argument("--write-baseline", help="Write the current findings to a JSON baseline file.")
+    parser.add_argument("--config", help="Load YAML rule overrides and ignored path globs.")
     parser.add_argument("--version", action="version", version=__version__)
     return parser
 def main(argv=None):
@@ -32,6 +34,8 @@ def main(argv=None):
             write_baseline(Path(args.write_baseline), findings)
         if args.baseline:
             findings = filter_new_findings(findings, load_baseline(Path(args.baseline)))
+        if args.config:
+            findings = apply_config(findings, load_config(Path(args.config)))
     except (ValueError, FileNotFoundError) as exc:
         print(str(exc), file=sys.stderr)
         return 2
