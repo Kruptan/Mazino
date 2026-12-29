@@ -1,7 +1,7 @@
 """Workflow discovery, parsing, and security analysis."""
 from pathlib import Path
-from datetime import date
 import re
+from datetime import date
 from dataclasses import replace
 import re
 from typing import Any, Optional
