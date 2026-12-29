@@ -9,6 +9,10 @@ inputs:
     description: Minimum severity that fails the action.
     required: false
     default: warning
+  exclude-dir:
+    description: Optional directory name to exclude during recursive workflow discovery.
+    required: false
+    default: ""
 runs:
   using: composite
   steps:
@@ -24,4 +28,10 @@ runs:
       env:
         WORKFLOW_SENTINEL_PATH: ${{ inputs.path }}
         WORKFLOW_SENTINEL_FAIL_ON: ${{ inputs.fail-on }}
-      run: workflow-sentinel "$WORKFLOW_SENTINEL_PATH" --fail-on "$WORKFLOW_SENTINEL_FAIL_ON"
+        WORKFLOW_SENTINEL_EXCLUDE_DIR: ${{ inputs.exclude-dir }}
+      run: |
+        if [[ -n "$WORKFLOW_SENTINEL_EXCLUDE_DIR" ]]; then
+          workflow-sentinel "$WORKFLOW_SENTINEL_PATH" --fail-on "$WORKFLOW_SENTINEL_FAIL_ON" --exclude-dir "$WORKFLOW_SENTINEL_EXCLUDE_DIR"
+        else
+          workflow-sentinel "$WORKFLOW_SENTINEL_PATH" --fail-on "$WORKFLOW_SENTINEL_FAIL_ON"
+        fi
