@@ -6,9 +6,24 @@ import re
 LOCKED_SHA = re.compile(r"^[0-9a-f]{40}$", re.IGNORECASE)
 
 
+class _DuplicateLockfileKey(ValueError):
+    """Raised when a JSON object repeats a key."""
+
+
+def _unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise _DuplicateLockfileKey(f"duplicate JSON key: {key}")
+        result[key] = value
+    return result
+
+
 def load_lockfile(path: Path) -> dict[str, str]:
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
+        data = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_unique_object)
+    except _DuplicateLockfileKey as exc:
+        raise ValueError(f"Cannot read action lockfile {path}: {exc}") from exc
     except (OSError, UnicodeError, json.JSONDecodeError) as exc:
         raise ValueError(f"Cannot read action lockfile {path}: {exc}") from exc
     if not isinstance(data, dict) or data.get("version") != 1 or not isinstance(data.get("actions"), dict):
