@@ -72,3 +72,25 @@ def test_cli_lists_machine_readable_rule_catalog(capsys):
     catalog = json.loads(capsys.readouterr().out)
     assert {item["id"] for item in catalog} == {f"WS{i:03d}" for i in range(1, 8)}
     assert all(item["title"] and item["remediation"] for item in catalog)
+
+
+def test_scan_file_preserves_yaml_start_and_end_marks(tmp_path: Path):
+    path = tmp_path / "workflow.yml"
+    path.write_text("permissions: write-all\njobs: {}\n", encoding="utf-8")
+    finding = next(item for item in scan_file(path) if item.rule_id == "WS002")
+    assert finding.start_line == 1
+    assert finding.start_column == 14
+    assert finding.end_line == 1
+    assert finding.end_column > finding.start_column
+
+
+def test_sarif_includes_end_line_and_column(tmp_path: Path):
+    from workflow_sentinel.cli import to_sarif
+
+    path = tmp_path / "workflow.yml"
+    path.write_text("permissions: write-all\njobs: {}\n", encoding="utf-8")
+    finding = next(item for item in scan_file(path) if item.rule_id == "WS002")
+    region = to_sarif([finding])["runs"][0]["results"][0]["locations"][0]["physicalLocation"]["region"]
+    assert region["startLine"] == 1
+    assert region["endLine"] == 1
+    assert region["endColumn"] > region["startColumn"]
