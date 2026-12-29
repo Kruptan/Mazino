@@ -8,8 +8,8 @@ The checks focus on risks that arise when workflows process untrusted pull-reque
 
 ## Analysis limitations
 
-- YAML is parsed into data; expressions are not evaluated and reusable workflows are not expanded.
-- The scanner does not model every GitHub event, permission inheritance rule, action implementation, or shell.
+- YAML is parsed into data; expressions are not evaluated. Local reusable workflows under `.github/workflows` are followed, but remote reusable workflows are not fetched or expanded.
+- The scanner does not model every GitHub event, effective permission inheritance across reusable-workflow boundaries, action implementation, or shell.
 - A missing finding is not evidence that a workflow is secure.
 - Some findings are intentionally conservative and may require human review.
 
