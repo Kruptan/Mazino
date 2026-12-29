@@ -8,7 +8,7 @@ import yaml
 from .rules import Finding
 
 SEVERITIES = {"info", "warning", "high", "critical"}
-RULE_IDS = {f"WS{i:03d}" for i in range(1, 8)}
+RULE_IDS = {f"WS{i:03d}" for i in range(1, 10)}
 
 def load_config(path: Path) -> dict[str, Any]:
     try:

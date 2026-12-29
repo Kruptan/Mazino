@@ -94,11 +94,46 @@ def scan_file(path: Path, action_lock: Optional[dict[str, str]] = None) -> list[
         ))
     return located
 
+def _repository_root(target: Path) -> Path:
+    resolved = target.resolve()
+    for parent in (resolved, *resolved.parents):
+        if parent.name == ".github":
+            return parent.parent
+    return resolved.parent if resolved.is_file() else resolved
+
+
 def scan(target: Path, exclude_dirs=None, action_lock: dict[str, str] | None = None) -> list[Finding]:
     files = discover_workflows(target, exclude_dirs=exclude_dirs)
     if not files:
         raise ValueError(f"No .yml or .yaml workflow files found in {target}")
+    root = _repository_root(target)
+    pending = list(files)
+    visited: set[Path] = set()
     findings: list[Finding] = []
-    for path in files:
+    while pending:
+        path = pending.pop(0).resolve()
+        if path in visited:
+            continue
+        visited.add(path)
         findings.extend(scan_file(path, action_lock=action_lock))
+        try:
+            document = yaml.load(path.read_text(encoding="utf-8"), Loader=UniqueKeyLoader)
+        except (OSError, UnicodeError, yaml.YAMLError):
+            continue
+        jobs = document.get("jobs", {}) if isinstance(document, dict) else {}
+        if not isinstance(jobs, dict):
+            continue
+        for job_name, job in jobs.items():
+            uses = job.get("uses") if isinstance(job, dict) else None
+            if not isinstance(uses, str) or not uses.startswith("./.github/workflows/"):
+                continue
+            reusable = (root / uses[2:]).resolve()
+            if not reusable.is_relative_to(root.resolve()) or not reusable.is_file():
+                findings.append(Finding(
+                    "WS009", "high",
+                    f"Local reusable workflow '{uses}' could not be resolved within the repository.",
+                    str(path), f"jobs.{job_name}.uses",
+                ))
+            else:
+                pending.append(reusable)
     return findings
