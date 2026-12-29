@@ -4,37 +4,34 @@ import json
 from pathlib import Path
 import sys
 from . import __version__
-from .scanner import scan\nfrom .baseline import filter_new_findings, load_baseline, write_baseline
+from .scanner import scan
+from .baseline import filter_new_findings, load_baseline, write_baseline
 SEVERITY = {"info": 0, "warning": 1, "high": 2, "critical": 3}
 def to_sarif(findings):
     rules, results = {}, []
     for finding in findings:
-        rules[finding.rule_id] = {
-            "id": finding.rule_id,
-            "shortDescription": {"text": finding.rule_id},
-            "fullDescription": {"text": finding.message},
-            "helpUri": "https://github.com/Kruptan/Mazino/blob/main/docs/rule-catalog.md",
-            "defaultConfiguration": {"level": "error" if finding.severity in {"high", "critical"} else "warning"},
-        }
-        results.append({"ruleId": finding.rule_id, "level": "error" if finding.severity in {"high", "critical"} else "warning",
-            "message": {"text": finding.message}, "locations": [{"physicalLocation": {
-            "artifactLocation": {"uri": finding.file}, "region": ({**({"startLine": finding.start_line} if finding.start_line else {}), **({"startColumn": finding.start_column} if finding.start_column else {})})}}],
-            "properties": {"severity": finding.severity, "location": finding.location}})
-    return {"version": "2.1.0", "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
-        "runs": [{"tool": {"driver": {"name": "workflow-sentinel", "version": __version__, "rules": list(rules.values())}}, "results": results}]}
+        rules[finding.rule_id] = {"id": finding.rule_id, "shortDescription": {"text": finding.rule_id}, "fullDescription": {"text": finding.message}, "helpUri": "https://github.com/Kruptan/Mazino/blob/main/docs/rule-catalog.md", "defaultConfiguration": {"level": "error" if finding.severity in {"high", "critical"} else "warning"}}
+        results.append({"ruleId": finding.rule_id, "level": "error" if finding.severity in {"high", "critical"} else "warning", "message": {"text": finding.message}, "locations": [{"physicalLocation": {"artifactLocation": {"uri": finding.file}, "region": ({**({"startLine": finding.start_line} if finding.start_line else {}), **({"startColumn": finding.start_column} if finding.start_column else {})})}}], "properties": {"severity": finding.severity, "location": finding.location}})
+    return {"version": "2.1.0", "$schema": "https://json.schemastore.org/sarif-2.1.0.json", "runs": [{"tool": {"driver": {"name": "workflow-sentinel", "version": __version__, "rules": list(rules.values())}}, "results": results}]}
 def build_parser():
     parser = argparse.ArgumentParser(prog="workflow-sentinel", description="Scan GitHub Actions workflows for common security footguns.")
     parser.add_argument("path", nargs="?", default=".github/workflows")
     parser.add_argument("--format", choices=("text", "json", "sarif"), default="text")
     parser.add_argument("--output", help="Write results to a file instead of stdout.")
     parser.add_argument("--exclude-dir", action="append", default=[], metavar="NAME", help="Directory name to skip during recursive discovery (repeatable).")
-    parser.add_argument("--fail-on", choices=tuple(SEVERITY), default="warning")\n    parser.add_argument("--baseline", help="Ignore findings already recorded in a JSON baseline.")\n    parser.add_argument("--write-baseline", help="Write the current findings to a JSON baseline file.")
+    parser.add_argument("--fail-on", choices=tuple(SEVERITY), default="warning")
+    parser.add_argument("--baseline", help="Ignore findings already recorded in a JSON baseline.")
+    parser.add_argument("--write-baseline", help="Write the current findings to a JSON baseline file.")
     parser.add_argument("--version", action="version", version=__version__)
     return parser
 def main(argv=None):
     args = build_parser().parse_args(argv)
     try:
-        findings = scan(Path(args.path), exclude_dirs=args.exclude_dir)\n        if args.write_baseline:\n            write_baseline(Path(args.write_baseline), findings)\n        if args.baseline:\n            findings = filter_new_findings(findings, load_baseline(Path(args.baseline)))
+        findings = scan(Path(args.path), exclude_dirs=args.exclude_dir)
+        if args.write_baseline:
+            write_baseline(Path(args.write_baseline), findings)
+        if args.baseline:
+            findings = filter_new_findings(findings, load_baseline(Path(args.baseline)))
     except (ValueError, FileNotFoundError) as exc:
         print(str(exc), file=sys.stderr)
         return 2
