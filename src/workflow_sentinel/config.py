@@ -1,4 +1,4 @@
-""""Validated YAML configuration for rule overrides and path exclusions."""
+"""Validated YAML configuration for rule overrides and path exclusions."""
 from dataclasses import replace
 from fnmatch import fnmatch
 from pathlib import Path
@@ -72,10 +72,10 @@ def apply_config(findings: list[Finding], config: dict[str, Any]) -> list[Findin
         options = config["rules"].get(finding.rule_id, {})
         if options.get("enabled", True) is False:
             continue
-        normalized_file = finding.file.replace("\\\\", "/")
+        normalized_file = finding.file.replace("\\", "/")
         if any(
-            fnmatch(normalized_file, pattern.replace("\\\\", "/"))
-            or fnmatch("/" + normalized_file, pattern.replace("\\\\", "/"))
+            fnmatch(normalized_file, pattern.replace("\\", "/"))
+            or fnmatch("/" + normalized_file, pattern.replace("\\", "/"))
             for pattern in config["ignore_paths"]
         ):
             continue
