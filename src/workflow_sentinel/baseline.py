@@ -9,8 +9,16 @@ from .rules import Finding
 FINGERPRINT_PATTERN = re.compile(r"^[0-9a-f]{64}$", re.IGNORECASE)
 
 
+def canonical_finding_path(file: str) -> str:
+    """Normalize path separators and redundant leading current-directory markers."""
+    normalized = file.replace("\\", "/")
+    while normalized.startswith("./"):
+        normalized = normalized[2:]
+    return normalized
+
+
 def fingerprint(finding: Finding) -> str:
-    identity = "\0".join((finding.rule_id, finding.file, finding.location))
+    identity = "\0".join((finding.rule_id, canonical_finding_path(finding.file), finding.location))
     return hashlib.sha256(identity.encode("utf-8")).hexdigest()
 
 
