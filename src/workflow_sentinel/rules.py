@@ -24,7 +24,7 @@ class Finding:
     start_column: Optional[int] = None
     end_line: Optional[int] = None
     end_column: Optional[int] = None
-    def to_dict(self) -> dict[str, str]:
+    def to_dict(self) -> dict[str, Any]:
         return asdict(self)
 
 def _mapping(value: Any) -> dict[str, Any]:
