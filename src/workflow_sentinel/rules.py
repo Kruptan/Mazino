@@ -94,3 +94,13 @@ def analyze_workflow(workflow: dict[str, Any], filename: str, action_lock: Optio
         if pr_target and checkout_untrusted_ref:
             _add(findings, "WS006", "critical", "pull_request_target workflow checks out a pull-request ref; untrusted code may run with a privileged token.", filename, job_path)
     return findings
+
+RULE_CATALOG = [
+    {"id": "WS001", "severity": "warning", "title": "Missing explicit permissions", "description": "No explicit token permissions are set.", "remediation": "Declare the minimum required GITHUB_TOKEN permissions."},
+    {"id": "WS002", "severity": "warning", "title": "Broad write permissions", "description": "Workflow or job permissions include broad write access.", "remediation": "Replace broad grants with narrowly scoped permissions."},
+    {"id": "WS003", "severity": "warning", "title": "Mutable action reference", "description": "An action or reusable workflow is not pinned to a full commit SHA.", "remediation": "Pin the dependency to a reviewed 40-character commit SHA."},
+    {"id": "WS004", "severity": "high", "title": "Untrusted shell interpolation", "description": "Untrusted GitHub event data is interpolated directly into a shell script.", "remediation": "Pass untrusted values through environment variables and validate them."},
+    {"id": "WS005", "severity": "warning", "title": "Checkout credential persistence", "description": "Checkout persists repository credentials.", "remediation": "Set persist-credentials to false when Git authentication is not required."},
+    {"id": "WS006", "severity": "critical", "title": "Privileged pull request checkout", "description": "A pull_request_target workflow checks out an untrusted pull request ref.", "remediation": "Do not execute untrusted pull request code in a privileged workflow."},
+    {"id": "WS007", "severity": "high", "title": "Action lockfile mismatch", "description": "An external action or reusable workflow is missing from or mismatched with the SHA lockfile.", "remediation": "Add the exact dependency path and reviewed commit SHA to the lockfile."},
+]
