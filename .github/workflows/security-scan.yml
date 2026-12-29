@@ -24,7 +24,7 @@ jobs:
         run: workflow-sentinel .github/workflows --format sarif --output workflow-sentinel.sarif --fail-on critical
       - name: Upload SARIF to code scanning
         if: always() && hashFiles('workflow-sentinel.sarif') != ''
-        uses: github/codeql-action/upload-sarif@v3
+        uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: workflow-sentinel.sarif
           category: workflow-sentinel
