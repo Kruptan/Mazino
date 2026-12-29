@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Kruptan/Mazino/blob/main/schemas/config.schema.json",
+  "title": "workflow-sentinel configuration",
+  "type": "object",
+  "properties": {
+    "rules": {
+      "type": "object",
+      "patternProperties": {
+        "^WS00[1-7]$": {
+          "type": "object",
+          "properties": {
+            "enabled": {"type": "boolean"},
+            "severity": {"enum": ["info", "warning", "high", "critical"]}
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "ignore_paths": {
+      "type": "array",
+      "items": {"type": "string"}
+    }
+  },
+  "additionalProperties": false
+}
