@@ -15,3 +15,6 @@ Use JSON or SARIF output for automation, and treat findings as review guidance r
 
 
 Release maintainers should use the [maintainer release checklist](maintainer-release-checklist.md), [release evidence guide](release-evidence.md), and [workflow map](release-workflow-map.md).
+
+
+Python integrations should start with the [public Python API stability guide](python-api.md). The package-root exports and Finding fields documented there form the minimal compatibility contract.
