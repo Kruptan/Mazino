@@ -50,7 +50,7 @@ def _source_mark(root, location: str):
     if root is None:
         return None
     node = root
-    tokens = re.findall(r"[^.\\[\\]]+|\\[\\d+\\]", location)
+    tokens = re.findall(r"[^.\[\]]+|\[\d+\]", location)
     for token in tokens:
         if token.startswith("["):
             if not isinstance(node, SequenceNode):
