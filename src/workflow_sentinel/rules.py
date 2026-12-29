@@ -47,6 +47,11 @@ def analyze_workflow(workflow: dict[str, Any], filename: str) -> list[Finding]:
         job_path = f"jobs.{job_name}"
         if job.get("permissions") == "write-all":
             _add(findings, "WS002", "high", "Job grants write-all permissions; use explicit least-privilege scopes.", filename, f"{job_path}.permissions")
+        reusable_uses = job.get("uses")
+        if isinstance(reusable_uses, str) and "@" in reusable_uses:
+            ref = reusable_uses.rsplit("@", 1)[-1]
+            if not SHA.fullmatch(ref):
+                _add(findings, "WS003", "warning", f"Reusable workflow '{reusable_uses}' is not pinned to a full commit SHA.", filename, f"{job_path}.uses")
         steps = job.get("steps", [])
         if not isinstance(steps, list):
             continue
