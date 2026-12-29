@@ -1,4 +1,4 @@
-"""Validated YAML configuration for rule overrides and path exclusions."""
+""""Validated YAML configuration for rule overrides and path exclusions."""
 from dataclasses import replace
 from fnmatch import fnmatch
 from pathlib import Path
@@ -56,8 +56,10 @@ def load_config(path: Path) -> dict[str, Any]:
             raise ValueError(f"Invalid configuration for rule {rule_id}.")
         if "enabled" in options and not isinstance(options["enabled"], bool):
             raise ValueError(f"{rule_id}.enabled must be a boolean.")
-        if "severity" in options and options["severity"] not in SEVERITIES:
-            raise ValueError(f"{rule_id}.severity must be one of: {sorted(SEVERITIES)}.")
+        if "severity" in options:
+            severity = options["severity"]
+            if not isinstance(severity, str) or severity not in SEVERITIES:
+                raise ValueError(f"{rule_id}.severity must be one of: {sorted(SEVERITIES)}.")
     ignored = data.get("ignore_paths", [])
     if not isinstance(ignored, list) or not all(isinstance(item, str) for item in ignored):
         raise ValueError("Config ignore_paths must be a list of glob strings.")
@@ -70,10 +72,10 @@ def apply_config(findings: list[Finding], config: dict[str, Any]) -> list[Findin
         options = config["rules"].get(finding.rule_id, {})
         if options.get("enabled", True) is False:
             continue
-        normalized_file = finding.file.replace("\\", "/")
+        normalized_file = finding.file.replace("\\\\", "/")
         if any(
-            fnmatch(normalized_file, pattern.replace("\\", "/"))
-            or fnmatch("/" + normalized_file, pattern.replace("\\", "/"))
+            fnmatch(normalized_file, pattern.replace("\\\\", "/"))
+            or fnmatch("/" + normalized_file, pattern.replace("\\\\", "/"))
             for pattern in config["ignore_paths"]
         ):
             continue
