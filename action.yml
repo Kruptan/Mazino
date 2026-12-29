@@ -1,0 +1,24 @@
+name: workflow-sentinel
+description: Scan GitHub Actions workflow files for common security issues.
+inputs:
+  path:
+    description: File or directory containing workflow YAML files.
+    required: false
+    default: .github/workflows
+  fail-on:
+    description: Minimum severity that fails the action.
+    required: false
+    default: warning
+runs:
+  using: composite
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.11"
+    - name: Install workflow-sentinel
+      shell: bash
+      run: python -m pip install "${{ github.action_path }}"
+    - name: Scan workflows
+      shell: bash
+      run: workflow-sentinel "${{ inputs.path }}" --fail-on "${{ inputs.fail-on }}"
