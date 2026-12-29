@@ -19,3 +19,6 @@ workflow-sentinel = "workflow_sentinel.cli:main"
 where = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.setuptools.package-data]
+workflow_sentinel = ["py.typed"]
