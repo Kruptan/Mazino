@@ -31,8 +31,17 @@ def _mapping(value: Any) -> dict[str, Any]:
 def _add(out, rule, severity, message, filename, location):
     out.append(Finding(rule, severity, message, filename, location))
 
-def analyze_workflow(workflow: dict[str, Any], filename: str) -> list[Finding]:
+def analyze_workflow(workflow: dict[str, Any], filename: str, action_lock: dict[str, str] | None = None) -> list[Finding]:
     findings: list[Finding] = []
+    def check_lock(uses: Any, location: str) -> None:
+        if not action_lock or not isinstance(uses, str) or uses.startswith("./") or "@" not in uses:
+            return
+        name, ref = uses.rsplit("@", 1)
+        expected = action_lock.get(name)
+        if expected is None:
+            _add(findings, "WS007", "high", f"Action or reusable workflow '{name}' is missing from the action lockfile.", filename, location)
+        elif ref.lower() != expected.lower():
+            _add(findings, "WS007", "high", f"Reference for '{name}' does not match the SHA recorded in the action lockfile.", filename, location)
     jobs = _mapping(workflow.get("jobs"))
     permissions = workflow.get("permissions")
     if permissions is None and not any(_mapping(job).get("permissions") is not None for job in jobs.values()):
@@ -53,6 +62,7 @@ def analyze_workflow(workflow: dict[str, Any], filename: str) -> list[Finding]:
         elif isinstance(job_permissions, dict) and any(str(value).lower() == "write" for value in job_permissions.values()):
             _add(findings, "WS002", "warning", "Job-level write permissions are enabled; verify each scope is required.", filename, f"{job_path}.permissions")
         reusable_uses = job.get("uses")
+        check_lock(reusable_uses, f"{job_path}.uses")
         if isinstance(reusable_uses, str) and "@" in reusable_uses:
             ref = reusable_uses.rsplit("@", 1)[-1]
             if not SHA.fullmatch(ref):
@@ -66,6 +76,7 @@ def analyze_workflow(workflow: dict[str, Any], filename: str) -> list[Finding]:
             loc = f"{job_path}.steps[{index}]"
             uses = step.get("uses")
             if isinstance(uses, str):
+                check_lock(uses, f"{loc}.uses")
                 ref = uses.rsplit("@", 1)[-1]
                 if "@" in uses and not SHA.fullmatch(ref) and not ref.startswith("./"):
                     _add(findings, "WS003", "warning", f"Action '{uses}' is not pinned to a full commit SHA.", filename, f"{loc}.uses")
