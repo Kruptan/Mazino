@@ -22,3 +22,9 @@ Use a SHA pin for the called workflow, review changes before updating that pin, 
 When scanning a workflow file or directory, the scanner follows local calls under `.github/workflows` and analyzes the referenced workflow as well. Missing or out-of-repository local references are reported as WS009. A visited-path set prevents recursive calls from causing infinite traversal.
 
 This first iteration analyzes caller and callee findings independently. Effective permission inheritance and cross-file call-chain reporting remain future work.
+
+## Analysis contract and safety boundary
+
+Local references are resolved relative to the repository root and must remain inside that root. Missing targets and path traversal attempts are reported as WS009; the scanner does not follow a path that escapes the repository. A visited-path set ensures that nested and recursive local calls terminate and each workflow file is analyzed at most once per scan.
+
+The current implementation analyzes each local workflow's rules independently. It does not yet calculate effective permissions across caller/callee boundaries or attach a complete call chain to findings. Normal local scanning performs no network requests. Remote reusable workflows remain reference-only: they are not fetched or expanded.
