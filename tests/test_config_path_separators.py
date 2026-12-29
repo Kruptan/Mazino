@@ -3,7 +3,7 @@ from workflow_sentinel.rules import Finding
 
 
 def test_ignore_globs_normalize_windows_separators():
-    finding = Finding("WS001", "warning", "missing permissions", r"workflows\\legacy\\ci.yml", "permissions")
+    finding = Finding("WS001", "warning", "missing permissions", r"workflows\legacy\ci.yml", "permissions")
     config = {"rules": {}, "ignore_paths": ["workflows/legacy/**"]}
     assert apply_config([finding], config) == []
 
