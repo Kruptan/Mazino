@@ -2,7 +2,7 @@
 from pathlib import Path
 from dataclasses import replace
 import re
-from typing import Any
+from typing import Any, Optional
 import yaml
 
 
@@ -74,7 +74,7 @@ def _source_mark(root, location: str):
     return node.start_mark if node is not None else None
 
 
-def scan_file(path: Path, action_lock: dict[str, str] | None = None) -> list[Finding]:
+def scan_file(path: Path, action_lock: Optional[dict[str, str]] = None) -> list[Finding]:
     try:
         source = path.read_text(encoding="utf-8")
         document: Any = yaml.load(source, Loader=UniqueKeyLoader)
