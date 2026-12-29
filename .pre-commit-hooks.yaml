@@ -1,0 +1,7 @@
+- id: workflow-sentinel
+  name: workflow-sentinel
+  description: Scan GitHub Actions workflow files for common security issues.
+  entry: workflow-sentinel
+  language: python
+  types: [yaml]
+  files: ^\.github/workflows/.*\.ya?ml$
