@@ -18,7 +18,7 @@ def to_sarif(findings):
         }
         results.append({"ruleId": finding.rule_id, "level": "error" if finding.severity in {"high", "critical"} else "warning",
             "message": {"text": finding.message}, "locations": [{"physicalLocation": {
-            "artifactLocation": {"uri": finding.file}, "region": {"startLine": 1}}}],
+            "artifactLocation": {"uri": finding.file}, "region": ({**({"startLine": finding.start_line} if finding.start_line else {}), **({"startColumn": finding.start_column} if finding.start_column else {})})}}],
             "properties": {"severity": finding.severity, "location": finding.location}})
     return {"version": "2.1.0", "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
         "runs": [{"tool": {"driver": {"name": "workflow-sentinel", "version": __version__, "rules": list(rules.values())}}, "results": results}]}

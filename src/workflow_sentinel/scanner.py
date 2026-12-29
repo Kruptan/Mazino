@@ -1,5 +1,7 @@
 """Workflow discovery, parsing, and security analysis."""
 from pathlib import Path
+from dataclasses import replace
+import re
 from typing import Any
 import yaml
 
@@ -28,6 +30,7 @@ UniqueKeyLoader.add_constructor(
     yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG,
     _construct_unique_mapping,
 )
+from yaml.nodes import MappingNode, ScalarNode, SequenceNode
 from .rules import Finding, analyze_workflow
 
 def discover_workflows(target: Path, exclude_dirs=None) -> list[Path]:
@@ -43,14 +46,49 @@ def discover_workflows(target: Path, exclude_dirs=None) -> list[Path]:
         and not ignored_directories.intersection(p.parts)
     )
 
+def _source_mark(root, location: str):
+    if root is None:
+        return None
+    node = root
+    tokens = re.findall(r"[^.\[\]]+|\[\d+\]", location)
+    for token in tokens:
+        if token.startswith("["):
+            if not isinstance(node, SequenceNode):
+                return None
+            index = int(token[1:-1])
+            if index >= len(node.value):
+                return None
+            node = node.value[index]
+        else:
+            if not isinstance(node, MappingNode):
+                return None
+            match = next((value for key, value in node.value
+                          if isinstance(key, ScalarNode) and key.value == token), None)
+            if match is None:
+                return None
+            node = match
+    return node.start_mark if node is not None else None
+
+
 def scan_file(path: Path) -> list[Finding]:
     try:
-        document: Any = yaml.load(path.read_text(encoding="utf-8"), Loader=UniqueKeyLoader)
+        source = path.read_text(encoding="utf-8")
+        document: Any = yaml.load(source, Loader=UniqueKeyLoader)
     except (OSError, UnicodeError, yaml.YAMLError) as exc:
         raise ValueError(f"Cannot read workflow {path}: {exc}") from exc
     if not isinstance(document, dict):
         raise ValueError(f"Workflow must contain a YAML mapping: {path}")
-    return analyze_workflow(document, str(path))
+    findings = analyze_workflow(document, str(path))
+    root = yaml.compose(source, Loader=UniqueKeyLoader)
+    located = []
+    for finding in findings:
+        mark = _source_mark(root, finding.location)
+        located.append(replace(
+            finding,
+            start_line=mark.line + 1 if mark else None,
+            start_column=mark.column + 1 if mark else None,
+        ))
+    return located
 
 def scan(target: Path, exclude_dirs=None) -> list[Finding]:
     files = discover_workflows(target, exclude_dirs=exclude_dirs)
