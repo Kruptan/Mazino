@@ -7,7 +7,7 @@ from .rules import Finding
 
 
 def fingerprint(finding: Finding) -> str:
-    identity = "\\0".join((finding.rule_id, finding.file, finding.location))
+    identity = "\0".join((finding.rule_id, finding.file, finding.location))
     return hashlib.sha256(identity.encode("utf-8")).hexdigest()
 
 
@@ -19,9 +19,7 @@ def load_baseline(path: Path) -> set[str]:
     if not isinstance(data, dict) or data.get("version") != 1:
         raise ValueError(f"Unsupported baseline format: {path}")
     fingerprints = data.get("fingerprints")
-    if not isinstance(fingerprints, list) or not all(
-        isinstance(item, str) and len(item) == 64 for item in fingerprints
-    ):
+    if not isinstance(fingerprints, list) or not all(isinstance(item, str) and len(item) == 64 for item in fingerprints):
         raise ValueError(f"Invalid fingerprints in baseline: {path}")
     return set(fingerprints)
 
@@ -29,7 +27,7 @@ def load_baseline(path: Path) -> set[str]:
 def write_baseline(path: Path, findings: list[Finding]) -> None:
     data = {"version": 1, "fingerprints": sorted({fingerprint(item) for item in findings})}
     try:
-        path.write_text(json.dumps(data, indent=2) + "\\n", encoding="utf-8")
+        path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
     except OSError as exc:
         raise ValueError(f"Cannot write baseline {path}: {exc}") from exc
 
