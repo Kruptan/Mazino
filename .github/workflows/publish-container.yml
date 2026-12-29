@@ -3,7 +3,6 @@ name: Publish container
 on:
   push:
     tags: ["v*"]
-  workflow_dispatch:
 permissions:
   contents: read
   packages: write
