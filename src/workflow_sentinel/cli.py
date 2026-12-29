@@ -5,6 +5,7 @@ from pathlib import Path
 import sys
 from . import __version__
 from .scanner import scan
+from .config import apply_config, load_config
 SEVERITY = {"info": 0, "warning": 1, "high": 2, "critical": 3}
 def to_sarif(findings):
     rules, results = {}, []
@@ -29,12 +30,15 @@ def build_parser():
     parser.add_argument("--output", help="Write results to a file instead of stdout.")
     parser.add_argument("--exclude-dir", action="append", default=[], metavar="NAME", help="Directory name to skip during recursive discovery (repeatable).")
     parser.add_argument("--fail-on", choices=tuple(SEVERITY), default="warning")
+    parser.add_argument("--config", help="Load YAML rule overrides and ignored path globs.")
     parser.add_argument("--version", action="version", version=__version__)
     return parser
 def main(argv=None):
     args = build_parser().parse_args(argv)
     try:
         findings = scan(Path(args.path), exclude_dirs=args.exclude_dir)
+        if args.config:
+            findings = apply_config(findings, load_config(Path(args.config)))
     except (ValueError, FileNotFoundError) as exc:
         print(str(exc), file=sys.stderr)
         return 2
