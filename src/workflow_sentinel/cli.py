@@ -8,6 +8,7 @@ from .scanner import scan
 from .baseline import filter_new_findings, load_baseline, write_baseline
 from .config import apply_config, load_config
 from .lockfile import load_lockfile
+from .rules import RULE_CATALOG
 SEVERITY = {"info": 0, "warning": 1, "high": 2, "critical": 3}
 def to_sarif(findings):
     rules, results = {}, []
@@ -26,10 +27,14 @@ def build_parser():
     parser.add_argument("--write-baseline", help="Write the current findings to a JSON baseline file.")
     parser.add_argument("--config", help="Load YAML rule overrides and ignored path globs.")
     parser.add_argument("--lockfile", help="Validate external action and reusable workflow references against a SHA lockfile.")
+    parser.add_argument("--list-rules", action="store_true", help="Print the machine-readable rule catalog as JSON and exit.")
     parser.add_argument("--version", action="version", version=__version__)
     return parser
 def main(argv=None):
     args = build_parser().parse_args(argv)
+    if args.list_rules:
+        print(json.dumps(RULE_CATALOG, indent=2))
+        return 0
     try:
         findings = scan(Path(args.path), exclude_dirs=args.exclude_dir, action_lock=load_lockfile(Path(args.lockfile)) if args.lockfile else None)
         if args.write_baseline:
