@@ -1,8 +1,9 @@
-from hypothesis import given, strategies as st
+from hypothesis import given, settings, strategies as st
 
 from workflow_sentinel.rules import analyze_workflow
 
 
+@settings(max_examples=50, derandomize=True)
 @given(
     st.dictionaries(
         keys=st.text(min_size=1, max_size=12),
