@@ -1,0 +1,11 @@
+site_name: workflow-sentinel
+site_description: Static security analysis for GitHub Actions workflows
+repo_url: https://github.com/Kruptan/Mazino
+nav:
+  - Home: README.md
+  - Security model: docs/security-model.md
+  - Rule catalog: docs/rule-catalog.md
+  - Configuration: docs/configuration.md
+  - Baselines: docs/baselines.md
+  - Action lockfile: docs/action-lockfile.md
+  - Contributing: CONTRIBUTING.md
