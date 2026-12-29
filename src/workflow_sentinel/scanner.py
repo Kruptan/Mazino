@@ -2,7 +2,7 @@
 from pathlib import Path
 from dataclasses import replace
 import re
-from typing import Any
+from typing import Any, Optional
 import yaml
 
 
@@ -74,7 +74,7 @@ def _source_mark(root, location: str):
     return node.start_mark if node is not None else None
 
 
-def scan_file(path: Path) -> list[Finding]:
+def scan_file(path: Path, action_lock: Optional[dict[str, str]] = None) -> list[Finding]:
     try:
         source = path.read_text(encoding="utf-8")
         document: Any = yaml.load(source, Loader=UniqueKeyLoader)
@@ -82,7 +82,7 @@ def scan_file(path: Path) -> list[Finding]:
         raise ValueError(f"Cannot read workflow {path}: {exc}") from exc
     if not isinstance(document, dict):
         raise ValueError(f"Workflow must contain a YAML mapping: {path}")
-    findings = analyze_workflow(document, str(path))
+    findings = analyze_workflow(document, str(path), action_lock=action_lock)
     root = yaml.compose(source, Loader=UniqueKeyLoader)
     located = []
     for finding in findings:
@@ -94,11 +94,11 @@ def scan_file(path: Path) -> list[Finding]:
         ))
     return located
 
-def scan(target: Path, exclude_dirs=None) -> list[Finding]:
+def scan(target: Path, exclude_dirs=None, action_lock: dict[str, str] | None = None) -> list[Finding]:
     files = discover_workflows(target, exclude_dirs=exclude_dirs)
     if not files:
         raise ValueError(f"No .yml or .yaml workflow files found in {target}")
     findings: list[Finding] = []
     for path in files:
-        findings.extend(scan_file(path))
+        findings.extend(scan_file(path, action_lock=action_lock))
     return findings
