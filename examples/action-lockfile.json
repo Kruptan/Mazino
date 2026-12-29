@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "actions": {
+    "actions/checkout": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "actions/setup-python": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  }
+}
