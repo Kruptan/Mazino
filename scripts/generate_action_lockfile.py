@@ -8,6 +8,8 @@ import sys
 
 import yaml
 
+from workflow_sentinel.lockfile import valid_dependency_name
+
 SHA = re.compile(r"^[0-9a-f]{40}$", re.IGNORECASE)
 
 
@@ -29,6 +31,8 @@ def collect(path: Path) -> dict[str, str]:
                 name, ref = uses.rsplit("@", 1)
                 if not SHA.fullmatch(ref):
                     continue
+                if not valid_dependency_name(name):
+                    raise ValueError(f"Invalid dependency path in workflow {workflow}: {name!r}")
                 previous = actions.get(name)
                 if previous and previous.lower() != ref.lower():
                     raise ValueError(f"Conflicting pinned SHAs for {name}: {previous} and {ref}")
