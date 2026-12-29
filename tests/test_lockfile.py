@@ -21,3 +21,9 @@ def test_lockfile_checks_reusable_workflow_references():
     workflow = {"jobs": {"deploy": {"uses": "acme/platform/.github/workflows/deploy.yml@v1"}}}
     findings = analyze_workflow(workflow, "ci.yml", action_lock={"acme/platform/.github/workflows/deploy.yml": LOCKED})
     assert any(item.rule_id == "WS007" for item in findings)
+
+
+def test_empty_lockfile_rejects_all_external_references():
+    workflow = {"jobs": {"build": {"steps": [{"uses": "actions/checkout@" + LOCKED}]}}}
+    findings = analyze_workflow(workflow, "ci.yml", action_lock={})
+    assert any(item.rule_id == "WS007" for item in findings)
