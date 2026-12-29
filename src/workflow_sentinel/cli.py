@@ -9,8 +9,13 @@ SEVERITY = {"info": 0, "warning": 1, "high": 2, "critical": 3}
 def to_sarif(findings):
     rules, results = {}, []
     for finding in findings:
-        rules[finding.rule_id] = {"id": finding.rule_id, "shortDescription": {"text": finding.rule_id},
-            "defaultConfiguration": {"level": "error" if finding.severity in {"high", "critical"} else "warning"}}
+        rules[finding.rule_id] = {
+            "id": finding.rule_id,
+            "shortDescription": {"text": finding.rule_id},
+            "fullDescription": {"text": finding.message},
+            "helpUri": "https://github.com/Kruptan/Mazino/blob/main/docs/rule-catalog.md",
+            "defaultConfiguration": {"level": "error" if finding.severity in {"high", "critical"} else "warning"},
+        }
         results.append({"ruleId": finding.rule_id, "level": "error" if finding.severity in {"high", "critical"} else "warning",
             "message": {"text": finding.message}, "locations": [{"physicalLocation": {
             "artifactLocation": {"uri": finding.file}, "region": {"startLine": 1}}}],
